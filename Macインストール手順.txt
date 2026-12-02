@@ -5,6 +5,8 @@ GA Segmentation — macOS インストール手順（Apple Silicon）
   • インストール.command … インストーラー（このファイルと一緒に使います）
   • Macインストール手順.txt … 本ファイル
 
+この ZIP は画面部品（Flet.app）を同梱しています。起動時に GitHub へ行きません。
+
 ■ インストール方法
 
 1. ダウンロードした ZIP をダブルクリックして展開してください。
@@ -17,17 +19,29 @@ GA Segmentation — macOS インストール手順（Apple Silicon）
 
 3. インストーラーは Apple の公証を使いません。この Mac 上で
    隔離属性の解除（xattr -cr）とアドホック再署名（codesign --sign -）を行い、
-   Applications フォルダへコピーして起動します。
+   本体を Application Support へ置き、Applications にはこの Mac で
+   作った起動用アプリを置きます。Finder のダブルクリックは、
+   配布した .app を直接開くと Gatekeeper に止められることがあるためです。
 
 4. 次回以降は Applications フォルダのアプリをダブルクリックして起動できます。
+   初回はウィンドウが開くまで 1 分ほどかかることがあります。
 
-■ うまく開けない場合
+■ クリックしても何も起きない場合（破損ダイアログも出ない）
 
-• 「インストール.command」と .app が同じフォルダにあるか確認してください。
-• ターミナルで次を実行してから、アプリを起動し直してください。
+「破損している」は出ないことが多いです。無反応や、Dock が一瞬跳ねて消えるのも同じです。
+そのときは Applications の「GA Segmentation Optos 起動.command」を
+右クリック →「開く」か、次を実行してください。
 
-    xattr -cr "/Applications/GA Segmentation Pro.app"
-    codesign --force --deep --sign - "/Applications/GA Segmentation Pro.app"
+    "$HOME/Library/Application Support/GA Segmentation/GA Segmentation Optos.run.sh"
 
-  Optos の場合はアプリ名を「GA Segmentation Optos.app」に読み替えてください。
-  xattr だけでは直らないことがあります。そのあとの codesign まで実行してください。
+Pro の場合はアプリ名を「GA Segmentation Pro.app」に読み替えてください。
+
+右クリック →「開く」は試してよいです。
+「破損している」と出たときだけ、システム設定 → プライバシーとセキュリティ の
+「このまま開く」を使います。
+
+本体の置き場所とログ:
+
+    ~/Library/Application Support/GA Segmentation/
+    ~/Library/Logs/GA Segmentation Optos.log
+    ~/Library/Logs/GA Segmentation Pro.log
