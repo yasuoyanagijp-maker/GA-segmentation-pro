@@ -42,19 +42,35 @@ Optos の例（3行とも実行）:
   取ろうとして失敗しています。凍結したアプリの証明書では失敗しやすいので、
   次で部品を先に置いてから起動します（新しい ZIP では不要です）。
 
-    rm -rf "$HOME/.flet/bin/flet-0.28.3"
-    mkdir -p "$HOME/.flet/bin/flet-0.28.3"
-    cd "$HOME/.flet/bin/flet-0.28.3"
-    python3 -m pip download flet-desktop==0.28.3 --only-binary=:all: --python-version 3.12 --platform macosx_12_0_arm64 --no-deps -d .
-    mkdir -p _whl
-    unzip -o flet_desktop-0.28.3-py3-none-macosx_12_0_arm64.whl -d _whl
-    tar -xzf _whl/flet_desktop/app/flet-macos.tar.gz
+    python3 <<'PY'
+from pathlib import Path
+import os, subprocess, sys, tarfile, zipfile
+dest = Path.home() / ".flet" / "bin" / "flet-0.28.3"
+dest.mkdir(parents=True, exist_ok=True)
+os.chdir(dest)
+subprocess.check_call([
+    sys.executable, "-m", "pip", "download", "flet-desktop==0.28.3",
+    "--only-binary=:all:", "--python-version", "3.12",
+    "--platform", "macosx_12_0_arm64", "--no-deps", "-d", str(dest),
+])
+whl = next(dest.glob("flet_desktop-*.whl"))
+extract = dest / "_whl"
+extract.mkdir(exist_ok=True)
+with zipfile.ZipFile(whl) as z:
+    z.extractall(extract)
+with tarfile.open(extract / "flet_desktop" / "app" / "flet-macos.tar.gz", "r:gz") as t:
+    t.extractall(dest)
+apps = list(dest.glob("*.app"))
+print("ok", apps)
+if not apps:
+    raise SystemExit("Flet.app missing")
+PY
     xattr -cr "$HOME/.flet/bin/flet-0.28.3"
     "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
 
-  GitHub は大学ネットで 404 になることがあります。上は pip で PyPI から取ります。
-  長い URL を手で囲まないでください。末尾に " や ” が付くと NoSuchKey になります。
-  pip が無いときは家の Wi-Fi で同じコマンドを試すか、新しい ZIP を待ちます。
+  GitHub は大学ネットで 404 になることがあります。上は pip で PyPI から取り、
+  python3 で展開します（.whl は zip、中の flet-macos.tar.gz は gzip。
+  macOS の tar/unzip に渡すと Unrecognized format になります）。
 • 赤い英語のエラーが出たら、その画面を送ってください。
 • 初回はウィンドウまで 1 分ほどかかることがあります。すぐ閉じないでください。
 
