@@ -71,6 +71,32 @@ PY
   GitHub は大学ネットで 404 になることがあります。上は pip で PyPI から取り、
   python3 で展開します（.whl は zip、中の flet-macos.tar.gz は gzip。
   macOS の tar/unzip に渡すと Unrecognized format になります）。
+  curl で既にファイルがあるときは、取り直しせず次だけで展開できます。
+
+    python3 <<'PY'
+from pathlib import Path
+import tarfile, zipfile
+dest = Path.home() / ".flet" / "bin" / "flet-0.28.3"
+print("files", [(p.name, p.stat().st_size) for p in dest.iterdir() if p.is_file()])
+whl = next((p for p in dest.glob("*.whl") if p.stat().st_size > 1_000_000), None)
+tg = dest / "flet-macos.tar.gz"
+if whl:
+    extract = dest / "_whl"
+    extract.mkdir(exist_ok=True)
+    with zipfile.ZipFile(whl) as z:
+        z.extractall(extract)
+    tg = extract / "flet_desktop" / "app" / "flet-macos.tar.gz"
+if not tg.is_file():
+    raise SystemExit("whl も tar.gz もありません")
+head = tg.read_bytes()[:16]
+if not head.startswith(b"\x1f\x8b"):
+    raise SystemExit(f"gzip ではありません: {head!r}（HTML のエラーページのことが多い）")
+with tarfile.open(tg, "r:gz") as t:
+    t.extractall(dest)
+print("ok", list(dest.glob("*.app")))
+PY
+    xattr -cr "$HOME/.flet/bin/flet-0.28.3"
+    "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
 • 赤い英語のエラーが出たら、その画面を送ってください。
 • 初回はウィンドウまで 1 分ほどかかることがあります。すぐ閉じないでください。
 
