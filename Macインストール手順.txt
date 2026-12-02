@@ -17,17 +17,39 @@ GA Segmentation — macOS インストール手順（Apple Silicon）
 
 3. インストーラーは Apple の公証を使いません。この Mac 上で
    隔離属性の解除（xattr -cr）とアドホック再署名（codesign --sign -）を行い、
-   Applications フォルダへコピーして起動します。
+   本体を Application Support へ置き、Applications にはこの Mac で
+   作った起動用アプリを置きます。Finder のダブルクリックは、
+   配布した .app を直接開くと Gatekeeper に止められることがあるためです。
 
 4. 次回以降は Applications フォルダのアプリをダブルクリックして起動できます。
+   初回はウィンドウが開くまで 1 分ほどかかることがあります。
 
-■ うまく開けない場合
+■ ダブルクリックしても起動しない場合（いま入っているアプリ）
 
-• 「インストール.command」と .app が同じフォルダにあるか確認してください。
-• ターミナルで次を実行してから、アプリを起動し直してください。
+方法1. Applications のアプリを右クリック →「開く」を選びます。
+      ダブルクリックとは別の許可になります。
 
-    xattr -cr "/Applications/GA Segmentation Pro.app"
-    codesign --force --deep --sign - "/Applications/GA Segmentation Pro.app"
+方法2. 「破損しているため開けません」と出るときは、
+      システム設定 → プライバシーとセキュリティ を開き、
+      下の方の「このまま開く」を押します。
 
-  Optos の場合はアプリ名を「GA Segmentation Optos.app」に読み替えてください。
-  xattr だけでは直らないことがあります。そのあとの codesign まで実行してください。
+方法3. ターミナルに次を貼り付けて実行します（Optos の例）。
+      中の実行ファイルを直接起動するので、Finder を通りません。
+
+    xattr -cr "/Applications/GA Segmentation Optos.app"
+    codesign --force --deep --sign - "/Applications/GA Segmentation Optos.app"
+    "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
+
+  新しいインストーラーを入れたあとは、次でも起動できます。
+
+    "$HOME/Library/Application Support/GA Segmentation/GA Segmentation Optos.run.sh"
+
+  Pro の場合はアプリ名を「GA Segmentation Pro.app」に読み替えてください。
+  新しいインストーラーを入れたあとの本体は次の場所です。
+
+    ~/Library/Application Support/GA Segmentation/
+
+  起動ログは次に残ります。
+
+    ~/Library/Logs/GA Segmentation Optos.log
+    ~/Library/Logs/GA Segmentation Pro.log
