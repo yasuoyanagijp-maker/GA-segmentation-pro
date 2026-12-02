@@ -68,43 +68,38 @@ PY
     xattr -cr "$HOME/.flet/bin/flet-0.28.3"
     "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
 
-  GitHub は大学ネットで 404 になることがあります。上は pip で PyPI から取り、
-  python3 で展開します（.whl は zip、中の flet-macos.tar.gz は gzip。
-  macOS の tar/unzip に渡すと Unrecognized format になります）。
-  curl で既にファイルがあるときは、取り直し不要です。`.whl` は zip なので
-  `tar -xzf`（gzip 専用）は使えません。`-z` なしの `tar -xf` のあと、
-  中の gzip だけ `tar -xzf` します。
+  GitHub は大学ネットで 404 になることがあります。curl で 45 MB 取れていても、
+  保存名が `flet-macros.tar.gz` だったり、中身が gzip でなかったりします。
+  そのときは `tar -xzf` は使わず、次をそのフォルダで実行します。
 
     cd "$HOME/.flet/bin/flet-0.28.3"
-    tar -xf flet_desktop-0.28.3-py3-none-macosx_12_0_arm64.whl
-    tar -xzf flet_desktop/app/flet-macos.tar.gz
-    ls -d *.app
-    xattr -cr "$HOME/.flet/bin/flet-0.28.3"
-    "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
-
-  ファイル名が違うときは `ls` で `.whl` を確認して読み替えてください。
-  それも失敗するときは、取り直しせず次だけで展開できます。
-
+    ls -lh
+    file *
     python3 <<'PY'
 from pathlib import Path
 import tarfile, zipfile
-dest = Path.home() / ".flet" / "bin" / "flet-0.28.3"
-print("files", [(p.name, p.stat().st_size) for p in dest.iterdir() if p.is_file()])
-whl = next((p for p in dest.glob("*.whl") if p.stat().st_size > 1_000_000), None)
-tg = dest / "flet-macos.tar.gz"
-if whl:
-    extract = dest / "_whl"
-    extract.mkdir(exist_ok=True)
-    with zipfile.ZipFile(whl) as z:
-        z.extractall(extract)
-    tg = extract / "flet_desktop" / "app" / "flet-macos.tar.gz"
-if not tg.is_file():
-    raise SystemExit("whl も tar.gz もありません")
-head = tg.read_bytes()[:16]
-if not head.startswith(b"\x1f\x8b"):
-    raise SystemExit(f"gzip ではありません: {head!r}（HTML のエラーページのことが多い）")
-with tarfile.open(tg, "r:gz") as t:
-    t.extractall(dest)
+dest = Path.cwd()
+for p in dest.iterdir():
+    if not p.is_file() or p.stat().st_size < 1_000_000:
+        continue
+    head = p.read_bytes()[:8]
+    print(p.name, p.stat().st_size, head)
+    if head.startswith(b"\x1f\x8b"):
+        with tarfile.open(p, "r:gz") as t:
+            t.extractall(dest)
+    elif head.startswith(b"PK"):
+        zdir = dest / "_whl"
+        zdir.mkdir(exist_ok=True)
+        with zipfile.ZipFile(p) as z:
+            z.extractall(zdir)
+        inner = zdir / "flet_desktop" / "app" / "flet-macos.tar.gz"
+        if inner.is_file():
+            with tarfile.open(inner, "r:gz") as t:
+                t.extractall(dest)
+        else:
+            print("zip has", zipfile.ZipFile(p).namelist()[:12])
+    else:
+        print("unknown format")
 print("ok", list(dest.glob("*.app")))
 PY
     xattr -cr "$HOME/.flet/bin/flet-0.28.3"
