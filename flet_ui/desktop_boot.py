@@ -71,6 +71,9 @@ def is_flet_client_download_error(exc: BaseException) -> bool:
         "flet-macos.tar.gz",
         "flet-windows.zip",
         "nodename nor servname",
+        "CERTIFICATE_VERIFY_FAILED",
+        "unable to get local issuer certificate",
+        "SSLCertVerificationError",
         "Failed to execute script 'optos_app'",
         "Failed to execute script 'main_app'",
     )
@@ -79,8 +82,9 @@ def is_flet_client_download_error(exc: BaseException) -> bool:
 
 DOWNLOAD_ERROR_JA = (
     "画面を開く部品をネットから取ろうとして失敗しました。"
-    "大学のネットワークでは GitHub に届かないことがあります。"
-    "家の Wi-Fi で同じ起動をもう一度試すか、部品を同梱した新しい ZIP をお待ちください。"
+    "大学のネットワークや証明書の問題で GitHub に届かないことがあります。"
+    "家の Wi-Fi でも同じエラーになることがあります。"
+    "部品を同梱した新しい ZIP をお待ちください。"
 )
 
 

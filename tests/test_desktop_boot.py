@@ -58,6 +58,12 @@ def test_download_error_from_inoue_traceback():
     exc = Fake("<urlopen error [Errno 8] nodename nor servname provided, or not known>")
     exc.__context__ = Fake("__download_flet_client")
     assert is_flet_client_download_error(exc)
+    ssl_exc = Fake(
+        "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: "
+        "unable to get local issuer certificate (_ssl.c:1010)"
+    )
+    ssl_exc.__context__ = Fake("__download_flet_client")
+    assert is_flet_client_download_error(ssl_exc)
     assert "GitHub" in DOWNLOAD_ERROR_JA
 
 
