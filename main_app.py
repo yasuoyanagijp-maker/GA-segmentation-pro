@@ -49,10 +49,10 @@ def _use_web() -> bool:
 
 
 if __name__ == "__main__":
-    use_web = _use_web()
-    port = int(os.environ.get("FLET_PORT", "8551"))
-    ft.app(
-        target=main,
-        view=ft.AppView.WEB_BROWSER if use_web else ft.AppView.FLET_APP,
-        port=port,
+    from flet_ui.desktop_boot import launch_flet_app
+
+    launch_flet_app(
+        main,
+        port=int(os.environ.get("FLET_PORT", "8551")),
+        use_web=_use_web(),
     )
