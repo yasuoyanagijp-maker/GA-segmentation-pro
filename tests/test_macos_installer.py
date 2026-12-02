@@ -139,11 +139,15 @@ def test_installer_creates_local_launcher_not_finder_copy(tmp_path: Path):
     script = applescript.read_text()
     assert str(run_sh) in script
     assert "do shell script" in script
+    assert "on error" in script
     subprocess.run(["bash", "-n", str(run_sh)], check=True)
     exe = _exe_from_run_sh(run_sh)
     assert exe.endswith("Contents/MacOS/GA Segmentation Optos")
     assert Path(exe).is_file()
-    assert not (tmp_path / "Applications" / "GA Segmentation Optos 起動.command").exists()
+    fallback = tmp_path / "Applications" / "GA Segmentation Optos 起動.command"
+    assert fallback.is_file()
+    assert "kill -0" in run_sh.read_text()
+    assert "すぐ終了" in run_sh.read_text()
 
 
 def test_installer_falls_back_to_local_command_without_osacompile(tmp_path: Path):
@@ -190,6 +194,43 @@ def test_installer_errors_when_app_missing(tmp_path: Path):
     )
     assert result.returncode == 1
     assert ".app がありません" in result.stdout + result.stderr
+
+
+def test_run_sh_reports_when_payload_dies_immediately(tmp_path: Path):
+    result = _run_installer(tmp_path, with_osacompile=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    run_sh = tmp_path / "Support" / "GA Segmentation Optos.run.sh"
+    env = os.environ.copy()
+    env["GA_LAUNCH_WAIT_SECS"] = "1"
+    launched = subprocess.run(
+        ["bash", str(run_sh)],
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert launched.returncode == 1
+    log = (tmp_path / "Logs" / "GA Segmentation Optos.log").read_text()
+    assert "process died" in log
+
+
+def test_run_sh_keeps_a_live_payload(tmp_path: Path):
+    result = _run_installer(tmp_path, with_osacompile=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    exe = _exe_from_run_sh(tmp_path / "Support" / "GA Segmentation Optos.run.sh")
+    Path(exe).write_text("#!/bin/bash\nexec sleep 98765\n")
+    Path(exe).chmod(0o755)
+    env = os.environ.copy()
+    env["GA_LAUNCH_WAIT_SECS"] = "1"
+    launched = subprocess.run(
+        ["bash", str(tmp_path / "Support" / "GA Segmentation Optos.run.sh")],
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert launched.returncode == 0, launched.stdout + launched.stderr
+    subprocess.run(["pkill", "-f", "sleep 98765"], check=False)
 
 
 def test_installer_handles_pro_app_name(tmp_path: Path):

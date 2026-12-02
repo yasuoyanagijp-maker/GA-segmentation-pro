@@ -82,6 +82,7 @@ set -euo pipefail
 EXE=$(printf '%q' "$exe")
 LOG=$(printf '%q' "$log_file")
 TITLE=$(printf '%q' "$title")
+WAIT="\${GA_LAUNCH_WAIT_SECS:-2}"
 if [[ ! -e "\$EXE" ]]; then
     osascript -e "display dialog \"\$TITLE の本体が見つかりません。インストール.command を再実行してください。\" buttons {\"OK\"} default button 1 with icon stop" >/dev/null 2>&1 || true
     exit 1
@@ -92,7 +93,17 @@ mkdir -p "\$(dirname "\$LOG")"
     echo "=== \$(date) ==="
     echo "exe=\$EXE"
 } >>"\$LOG"
-exec "\$EXE" >>"\$LOG" 2>&1
+"\$EXE" >>"\$LOG" 2>&1 &
+pid=\$!
+sleep "\$WAIT"
+if ! kill -0 "\$pid" 2>/dev/null; then
+    wait "\$pid" || true
+    echo "process died within \${WAIT}s" >>"\$LOG"
+    osascript -e "display dialog \"\$TITLE がすぐ終了しました。Finder では無反応に見えます。ターミナルで同じファイルを実行するか、ログを開いてください。\\n\\n\$LOG\" buttons {\"OK\"} default button 1 with icon stop" >/dev/null 2>&1 || true
+    exit 1
+fi
+disown "\$pid" 2>/dev/null || true
+exit 0
 EOF
     chmod +x "$run_sh"
 }
@@ -104,8 +115,12 @@ write_launcher_applescript() {
     cat > "$script_path" <<EOF
 set runSh to $(osascript_quote "$run_sh")
 set appTitle to $(osascript_quote "$title")
-do shell script "chmod +x " & quoted form of runSh & " && (" & quoted form of runSh & " >/dev/null 2>&1 &) >/dev/null 2>&1"
-display notification "アプリのウィンドウを開いています。初回は1分ほどかかることがあります。" with title appTitle sound name "Glass"
+try
+	do shell script "chmod +x " & quoted form of runSh & " && " & quoted form of runSh
+	display notification "アプリのウィンドウを開いています。初回は1分ほどかかることがあります。" with title appTitle sound name "Glass"
+on error
+	-- run.sh がすぐ終了したときは、そちらでダイアログを出している。
+end try
 EOF
 }
 
@@ -232,14 +247,13 @@ for APP_SRC in "${apps[@]}"; do
     # 以前の配布では PyInstaller の .app 自体を Applications に置いていた。
     # Finder のダブルクリックは Launch Services 経由のため、隔離付き配布物は
     # 署名しても起動しないことがある。この Mac で作った起動用 .app に差し替える。
+    write_fallback_command "$FALLBACK_CMD" "$RUN_SH"
     if compile_launcher "$LAUNCHER" "$RUN_SH" "$STEM"; then
         echo "       Applications に起動用アプリを置きました。"
-        rm -f "$FALLBACK_CMD"
+        echo "       アイコンが無反応なときは「${STEM} 起動.command」を右クリック →「開く」。"
     else
-        echo -e "${YELLOW}[確認]${NC} 起動用アプリを作れなかったので、起動用コマンドを置きます。"
-        # 旧配置のまま残すより、本体は Support、Applications にはローカル起動口。
+        echo -e "${YELLOW}[確認]${NC} 起動用アプリを作れなかったので、起動用コマンドだけ置きます。"
         rm -rf "$LAUNCHER"
-        write_fallback_command "$FALLBACK_CMD" "$RUN_SH"
         echo "       ${FALLBACK_CMD}"
         echo "       右クリック →「開く」で起動してください。"
     fi
@@ -248,8 +262,10 @@ for APP_SRC in "${apps[@]}"; do
     if [[ "${GA_INSTALL_SKIP_OPEN:-}" == "1" ]]; then
         echo "       （テストのため起動は省略）"
     else
-        if ! "$RUN_SH" >/dev/null 2>&1 & then
-            echo -e "${YELLOW}[確認]${NC} 自動起動に失敗しました。Applications のアイコンをダブルクリックしてください。"
+        if ! "$RUN_SH"; then
+            echo -e "${YELLOW}[確認]${NC} 自動起動に失敗しました。ログ: ${LOG_FILE}"
+            tail -n 30 "$LOG_FILE" 2>/dev/null || true
+            echo "       「${STEM} 起動.command」を右クリック →「開く」を試してください。"
         else
             echo "       初回はウィンドウが開くまで1分ほどかかることがあります。"
             echo "       ログ: ${LOG_FILE}"

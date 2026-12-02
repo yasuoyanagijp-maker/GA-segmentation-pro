@@ -24,32 +24,34 @@ GA Segmentation — macOS インストール手順（Apple Silicon）
 4. 次回以降は Applications フォルダのアプリをダブルクリックして起動できます。
    初回はウィンドウが開くまで 1 分ほどかかることがあります。
 
-■ ダブルクリックしても起動しない場合（いま入っているアプリ）
+■ クリックしても何も起きない場合（破損ダイアログも出ない）
 
-方法1. Applications のアプリを右クリック →「開く」を選びます。
-      ダブルクリックとは別の許可になります。
+「破損している」は出ないことが多いです。無反応や、Dock が一瞬跳ねて消えるのも同じです。
+そのときはシステム設定ではなく、ターミナルで中の実行ファイルを直接起動してください。
 
-方法2. 「破損しているため開けません」と出るときは、
-      システム設定 → プライバシーとセキュリティ を開き、
-      下の方の「このまま開く」を押します。
-
-方法3. ターミナルに次を貼り付けて実行します（Optos の例）。
-      中の実行ファイルを直接起動するので、Finder を通りません。
+Optos の例（3行とも実行）:
 
     xattr -cr "/Applications/GA Segmentation Optos.app"
     codesign --force --deep --sign - "/Applications/GA Segmentation Optos.app"
     "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
 
-  新しいインストーラーを入れたあとは、次でも起動できます。
+• ウィンドウが開けば、Finder 側の制限です。以後は同じターミナルの3行目だけでも起動できます。
+• ターミナルがすぐ終わって killed や killed: 9 と出るときも、上の3行をやり直してください。
+• 赤い英語のエラーが出たら、その画面を送ってください。
+• 初回はウィンドウまで 1 分ほどかかることがあります。すぐ閉じないでください。
+
+右クリック →「開く」は試してよいですが、無反応なら上の3行が本体です。
+「破損している」と出たときだけ、システム設定 → プライバシーとセキュリティ の
+「このまま開く」を使います。
+
+新しいインストーラーを入れたあとは、次でも起動できます。
+Applications の「GA Segmentation Optos 起動.command」を右クリック →「開く」か:
 
     "$HOME/Library/Application Support/GA Segmentation/GA Segmentation Optos.run.sh"
 
-  Pro の場合はアプリ名を「GA Segmentation Pro.app」に読み替えてください。
-  新しいインストーラーを入れたあとの本体は次の場所です。
+Pro の場合はアプリ名を「GA Segmentation Pro.app」に読み替えてください。
+本体の置き場所とログ:
 
     ~/Library/Application Support/GA Segmentation/
-
-  起動ログは次に残ります。
-
     ~/Library/Logs/GA Segmentation Optos.log
     ~/Library/Logs/GA Segmentation Pro.log

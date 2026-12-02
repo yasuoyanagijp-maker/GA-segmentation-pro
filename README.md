@@ -24,7 +24,7 @@
 
 **Windows では ZIP は使いません。** `GA-Segmentation-Optos-windows-x64.exe` をダウンロードしてダブルクリックしてください。インストールは不要です。初回 SmartScreen が出たら「詳細情報」→「実行」。ブラウザがダウンロードを止めたら「保存/保持」を選んでください。初回起動は 1 分ほどかかることがあります。大学 PC などで exe の実行がブロックされるときは、情報システムの許可が必要なことがあります。Pro は `GA-Segmentation-Pro-windows-x64.exe` です。GitHub の「Source code (zip)」はインストーラーではありません。
 
-Mac は ZIP（Mac専用）を展開し、「インストール.command」を右クリック →「開く」で入れます。本体は Application Support、Applications にはこの Mac で作った起動用アプリが入ります。Apple の公証は使いません。手順はマニュアルの「Mac に入れる」です。Applications のアイコンをダブルクリックしても開かないときは、右クリック →「開く」か、マニュアルのターミナル手順です。
+Mac は ZIP（Mac専用）を展開し、「インストール.command」を右クリック →「開く」で入れます。本体は Application Support、Applications にはこの Mac で作った起動用アプリが入ります。Apple の公証は使いません。手順はマニュアルの「Mac に入れる」です。アイコンをクリックしても何も起きないときは、破損ダイアログは出ないことが多いので、マニュアルのターミナル手順で中の実行ファイルを直接起動します。
 
 ## 起動
 
