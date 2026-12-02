@@ -45,16 +45,16 @@ Optos の例（3行とも実行）:
     rm -rf "$HOME/.flet/bin/flet-0.28.3"
     mkdir -p "$HOME/.flet/bin/flet-0.28.3"
     cd "$HOME/.flet/bin/flet-0.28.3"
-    curl -L --fail -o flet_desktop.whl \
-      "https://files.pythonhosted.org/packages/34/e0/7a1486d8f71bca34ae928f5f8833d19ec0bda5ad5975e8db9e0543ae577b/flet_desktop-0.28.3-py3-none-macosx_12_0_arm64.whl"
+    python3 -m pip download flet-desktop==0.28.3 --only-binary=:all: --python-version 3.12 --platform macosx_12_0_arm64 --no-deps -d .
     mkdir -p _whl
-    unzip -o flet_desktop.whl -d _whl
+    unzip -o flet_desktop-0.28.3-py3-none-macosx_12_0_arm64.whl -d _whl
     tar -xzf _whl/flet_desktop/app/flet-macos.tar.gz
     xattr -cr "$HOME/.flet/bin/flet-0.28.3"
     "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
 
-  GitHub は大学ネットで 404 になることがあります。上は PyPI から取ります。
-  curl も失敗するときは家の Wi-Fi で同じコマンドを試してください。
+  GitHub は大学ネットで 404 になることがあります。上は pip で PyPI から取ります。
+  長い URL を手で囲まないでください。末尾に " や ” が付くと NoSuchKey になります。
+  pip が無いときは家の Wi-Fi で同じコマンドを試すか、新しい ZIP を待ちます。
 • 赤い英語のエラーが出たら、その画面を送ってください。
 • 初回はウィンドウまで 1 分ほどかかることがあります。すぐ閉じないでください。
 
