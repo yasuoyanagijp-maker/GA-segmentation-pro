@@ -39,8 +39,19 @@ Optos の例（3行とも実行）:
 • ターミナルがすぐ終わって killed や killed: 9 と出るときも、上の3行をやり直してください。
 • `nodename nor servname`、`CERTIFICATE_VERIFY_FAILED`、
   `__download_flet_client` と出るときは、画面の部品を GitHub から
-  取ろうとして失敗しています。家の Wi-Fi でも同じことがあります。
-  新しい ZIP では部品を同梱するので、起動時にネットへ行きません。
+  取ろうとして失敗しています。凍結したアプリの証明書では失敗しやすいので、
+  次で部品を先に置いてから起動します（新しい ZIP では不要です）。
+
+    mkdir -p "$HOME/.flet/bin/flet-0.28.3"
+    cd "$HOME/.flet/bin/flet-0.28.3"
+    curl -L --fail -o flet-macos.tar.gz \
+      "https://github.com/flet-dev/flet/releases/download/v0.28.3/flet-macos.tar.gz"
+    tar -xzf flet-macos.tar.gz
+    xattr -cr "$HOME/.flet/bin/flet-0.28.3"
+    "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
+
+  curl も失敗するときは、GitHub に届いていません。家の Wi-Fi で curl だけ
+  成功させれば、その後は大学ネットでも起動できます。
 • 赤い英語のエラーが出たら、その画面を送ってください。
 • 初回はウィンドウまで 1 分ほどかかることがあります。すぐ閉じないでください。
 
