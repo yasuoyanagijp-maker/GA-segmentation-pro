@@ -5,6 +5,8 @@ GA Segmentation — macOS インストール手順（Apple Silicon）
   • インストール.command … インストーラー（このファイルと一緒に使います）
   • Macインストール手順.txt … 本ファイル
 
+この ZIP は画面部品（Flet.app）を同梱しています。起動時に GitHub へ行きません。
+
 ■ インストール方法
 
 1. ダウンロードした ZIP をダブルクリックして展開してください。
@@ -27,96 +29,17 @@ GA Segmentation — macOS インストール手順（Apple Silicon）
 ■ クリックしても何も起きない場合（破損ダイアログも出ない）
 
 「破損している」は出ないことが多いです。無反応や、Dock が一瞬跳ねて消えるのも同じです。
-そのときはシステム設定ではなく、ターミナルで中の実行ファイルを直接起動してください。
-
-Optos の例（3行とも実行）:
-
-    xattr -cr "/Applications/GA Segmentation Optos.app"
-    codesign --force --deep --sign - "/Applications/GA Segmentation Optos.app"
-    "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
-
-• ウィンドウが開けば、Finder 側の制限です。以後は同じターミナルの3行目だけでも起動できます。
-• ターミナルがすぐ終わって killed や killed: 9 と出るときも、上の3行をやり直してください。
-• `nodename nor servname`、`CERTIFICATE_VERIFY_FAILED`、
-  `__download_flet_client` と出るときは、画面の部品を GitHub から
-  取ろうとして失敗しています。凍結したアプリの証明書では失敗しやすいので、
-  次で部品を先に置いてから起動します（新しい ZIP では不要です）。
-
-    python3 <<'PY'
-from pathlib import Path
-import os, subprocess, sys, tarfile, zipfile
-dest = Path.home() / ".flet" / "bin" / "flet-0.28.3"
-dest.mkdir(parents=True, exist_ok=True)
-os.chdir(dest)
-subprocess.check_call([
-    sys.executable, "-m", "pip", "download", "flet-desktop==0.28.3",
-    "--only-binary=:all:", "--python-version", "3.12",
-    "--platform", "macosx_12_0_arm64", "--no-deps", "-d", str(dest),
-])
-whl = next(dest.glob("flet_desktop-*.whl"))
-extract = dest / "_whl"
-extract.mkdir(exist_ok=True)
-with zipfile.ZipFile(whl) as z:
-    z.extractall(extract)
-with tarfile.open(extract / "flet_desktop" / "app" / "flet-macos.tar.gz", "r:gz") as t:
-    t.extractall(dest)
-apps = list(dest.glob("*.app"))
-print("ok", apps)
-if not apps:
-    raise SystemExit("Flet.app missing")
-PY
-    xattr -cr "$HOME/.flet/bin/flet-0.28.3"
-    "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
-
-  GitHub は大学ネットで 404 になることがあります。curl で 45 MB 取れていても、
-  保存名が `flet-macros.tar.gz` だったり、中身が gzip でなかったりします。
-  そのときは `tar -xzf` は使わず、次をそのフォルダで実行します。
-
-    cd "$HOME/.flet/bin/flet-0.28.3"
-    ls -lh
-    file *
-    python3 <<'PY'
-from pathlib import Path
-import tarfile, zipfile
-dest = Path.cwd()
-for p in dest.iterdir():
-    if not p.is_file() or p.stat().st_size < 1_000_000:
-        continue
-    head = p.read_bytes()[:8]
-    print(p.name, p.stat().st_size, head)
-    if head.startswith(b"\x1f\x8b"):
-        with tarfile.open(p, "r:gz") as t:
-            t.extractall(dest)
-    elif head.startswith(b"PK"):
-        zdir = dest / "_whl"
-        zdir.mkdir(exist_ok=True)
-        with zipfile.ZipFile(p) as z:
-            z.extractall(zdir)
-        inner = zdir / "flet_desktop" / "app" / "flet-macos.tar.gz"
-        if inner.is_file():
-            with tarfile.open(inner, "r:gz") as t:
-                t.extractall(dest)
-        else:
-            print("zip has", zipfile.ZipFile(p).namelist()[:12])
-    else:
-        print("unknown format")
-print("ok", list(dest.glob("*.app")))
-PY
-    xattr -cr "$HOME/.flet/bin/flet-0.28.3"
-    "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
-• 赤い英語のエラーが出たら、その画面を送ってください。
-• 初回はウィンドウまで 1 分ほどかかることがあります。すぐ閉じないでください。
-
-右クリック →「開く」は試してよいですが、無反応なら上の3行が本体です。
-「破損している」と出たときだけ、システム設定 → プライバシーとセキュリティ の
-「このまま開く」を使います。
-
-新しいインストーラーを入れたあとは、次でも起動できます。
-Applications の「GA Segmentation Optos 起動.command」を右クリック →「開く」か:
+そのときは Applications の「GA Segmentation Optos 起動.command」を
+右クリック →「開く」か、次を実行してください。
 
     "$HOME/Library/Application Support/GA Segmentation/GA Segmentation Optos.run.sh"
 
 Pro の場合はアプリ名を「GA Segmentation Pro.app」に読み替えてください。
+
+右クリック →「開く」は試してよいです。
+「破損している」と出たときだけ、システム設定 → プライバシーとセキュリティ の
+「このまま開く」を使います。
+
 本体の置き場所とログ:
 
     ~/Library/Application Support/GA Segmentation/

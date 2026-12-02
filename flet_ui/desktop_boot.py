@@ -83,8 +83,7 @@ def is_flet_client_download_error(exc: BaseException) -> bool:
 DOWNLOAD_ERROR_JA = (
     "画面を開く部品をネットから取ろうとして失敗しました。"
     "大学のネットワークや証明書の問題で GitHub に届かないことがあります。"
-    "家の Wi-Fi でも同じエラーになることがあります。"
-    "部品を同梱した新しい ZIP をお待ちください。"
+    "Flet.app を同梱した新しい ZIP（desktop-v0.4.0 以降）を入れ直してください。"
 )
 
 

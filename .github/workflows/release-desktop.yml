@@ -92,7 +92,7 @@ jobs:
           - \`GA-Segmentation-Pro-windows-x64.exe\` … GA Segmentation Pro
 
           ### Mac（Apple Silicon）
-          次の ZIP は Mac専用です。ZIP を展開し、中の「インストール.command」を右クリック →「開く」で実行してください。Apple の公証は使いません。Applications のアイコンをダブルクリックしても開かないときは、右クリック →「開く」を試してください。
+          次の ZIP は Mac専用です。画面部品（Flet.app）を同梱しているので、起動時に GitHub へ行きません。ZIP を展開し、中の「インストール.command」を右クリック →「開く」で実行してください。Apple の公証は使いません。Applications のアイコンをダブルクリックしても開かないときは、右クリック →「開く」を試してください。
 
           - \`optos-macOS-arm64.zip\` … GA Segmentation Optos（Mac専用）
           - \`pro-macOS-arm64.zip\` … GA Segmentation Pro（Mac専用）
