@@ -75,6 +75,11 @@ def bundled_flet_client_ok(root: Path, system: str) -> bool:
     return False
 
 
+def windows_onefile_built(dist: Path, name: str) -> bool:
+    # --onefile では flet.exe は exe の中に入り、dist には出ない。
+    return (dist / f"{name}.exe").is_file()
+
+
 def pyinstaller_cmd(
     app: dict,
     *,
@@ -147,6 +152,8 @@ def main() -> None:
         data_sep = ";"
         arch = ["--target-architecture", "x86_64"]
         extra_data = None
+        if not bundled_flet_client_ok(flet_desktop_app_dir(), system):
+            sys.exit("flet.exe が flet-desktop にありません。\npip install flet-desktop")
     else:
         sys.exit(f"この OS ではビルドできません: {system}")
 
@@ -172,8 +179,8 @@ def main() -> None:
             print(bundle)
         else:
             dist = ROOT / app["dist"]
-            if not bundled_flet_client_ok(dist, system):
-                sys.exit(f"Flet クライアントが {dist} に入っていません。")
+            if not windows_onefile_built(dist, app["name"]):
+                sys.exit(f"exe がありません: {dist / (app['name'] + '.exe')}")
 
 
 if __name__ == "__main__":

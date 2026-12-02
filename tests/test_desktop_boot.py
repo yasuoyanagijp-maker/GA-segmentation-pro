@@ -7,7 +7,7 @@ from flet_ui.desktop_boot import (
     prepare_frozen_flet_view,
     report_launch_error,
 )
-from scripts.build_desktop import bundled_flet_client_ok, pyinstaller_cmd
+from scripts.build_desktop import bundled_flet_client_ok, pyinstaller_cmd, windows_onefile_built
 
 
 def test_finds_extracted_flet_app(tmp_path: Path):
@@ -119,3 +119,11 @@ def test_bundled_client_ok_windows(tmp_path: Path):
     exe.parent.mkdir()
     exe.write_bytes(b"x")
     assert bundled_flet_client_ok(tmp_path, "Windows")
+
+
+def test_windows_onefile_dist_has_no_loose_flet_exe(tmp_path: Path):
+    dist = tmp_path / "optos"
+    dist.mkdir()
+    (dist / "GA Segmentation Optos.exe").write_bytes(b"x")
+    assert windows_onefile_built(dist, "GA Segmentation Optos")
+    assert not bundled_flet_client_ok(dist, "Windows")
