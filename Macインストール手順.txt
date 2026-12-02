@@ -71,7 +71,19 @@ PY
   GitHub は大学ネットで 404 になることがあります。上は pip で PyPI から取り、
   python3 で展開します（.whl は zip、中の flet-macos.tar.gz は gzip。
   macOS の tar/unzip に渡すと Unrecognized format になります）。
-  curl で既にファイルがあるときは、取り直しせず次だけで展開できます。
+  curl で既にファイルがあるときは、取り直し不要です。`.whl` は zip なので
+  `tar -xzf`（gzip 専用）は使えません。`-z` なしの `tar -xf` のあと、
+  中の gzip だけ `tar -xzf` します。
+
+    cd "$HOME/.flet/bin/flet-0.28.3"
+    tar -xf flet_desktop-0.28.3-py3-none-macosx_12_0_arm64.whl
+    tar -xzf flet_desktop/app/flet-macos.tar.gz
+    ls -d *.app
+    xattr -cr "$HOME/.flet/bin/flet-0.28.3"
+    "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
+
+  ファイル名が違うときは `ls` で `.whl` を確認して読み替えてください。
+  それも失敗するときは、取り直しせず次だけで展開できます。
 
     python3 <<'PY'
 from pathlib import Path
