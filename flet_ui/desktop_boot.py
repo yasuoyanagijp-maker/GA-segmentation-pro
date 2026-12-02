@@ -27,10 +27,6 @@ def find_bundled_flet_view(roots: list[Path] | None = None) -> Path | None:
         bundled = root / "flet_desktop" / "app"
         if _is_flet_view_dir(bundled):
             return bundled
-        if (bundled / "flet-macos.tar.gz").is_file():
-            return bundled
-        if (bundled / "flet" / "flet.exe").is_file():
-            return bundled
     return None
 
 
@@ -88,11 +84,19 @@ DOWNLOAD_ERROR_JA = (
 )
 
 
-def report_launch_error(exc: BaseException) -> None:
-    print(exc, flush=True)
-    if not is_flet_client_download_error(exc):
-        return
-    print(DOWNLOAD_ERROR_JA, flush=True)
+def _safe_print(message: object) -> None:
+    # --windowed の exe では sys.stdout が None で、print 自体が落ちる。
+    for stream in (sys.stderr, sys.stdout):
+        if stream is None:
+            continue
+        try:
+            print(message, file=stream, flush=True)
+            return
+        except Exception:
+            continue
+
+
+def _show_error_dialog(message: str) -> None:
     if sys.platform == "darwin":
         try:
             import subprocess
@@ -101,13 +105,29 @@ def report_launch_error(exc: BaseException) -> None:
                 [
                     "osascript",
                     "-e",
-                    f'display dialog "{DOWNLOAD_ERROR_JA}" with title "GA Segmentation" buttons {{"OK"}} default button 1 with icon stop',
+                    f'display dialog "{message}" with title "GA Segmentation" buttons {{"OK"}} default button 1 with icon stop',
                 ],
                 check=False,
                 capture_output=True,
             )
         except OSError:
             pass
+        return
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            ctypes.windll.user32.MessageBoxW(0, message, "GA Segmentation", 0x10)
+        except Exception:
+            pass
+
+
+def report_launch_error(exc: BaseException) -> None:
+    _safe_print(exc)
+    if not is_flet_client_download_error(exc):
+        return
+    _safe_print(DOWNLOAD_ERROR_JA)
+    _show_error_dialog(DOWNLOAD_ERROR_JA)
 
 
 def launch_flet_app(target, *, port: int, use_web: bool) -> None:

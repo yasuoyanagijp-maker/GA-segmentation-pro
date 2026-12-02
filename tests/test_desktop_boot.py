@@ -5,6 +5,7 @@ from flet_ui.desktop_boot import (
     find_bundled_flet_view,
     is_flet_client_download_error,
     prepare_frozen_flet_view,
+    report_launch_error,
 )
 from scripts.build_desktop import bundled_flet_client_ok, pyinstaller_cmd
 
@@ -17,11 +18,11 @@ def test_finds_extracted_flet_app(tmp_path: Path):
     assert find_bundled_flet_view([tmp_path]) == view
 
 
-def test_finds_macos_archive_under_package(tmp_path: Path):
+def test_ignores_macos_archive_without_app(tmp_path: Path):
     bundled = tmp_path / "flet_desktop" / "app"
     bundled.mkdir(parents=True)
     (bundled / "flet-macos.tar.gz").write_bytes(b"x")
-    assert find_bundled_flet_view([tmp_path]) == bundled
+    assert find_bundled_flet_view([tmp_path]) is None
 
 
 def test_finds_windows_exe(tmp_path: Path):
@@ -90,8 +91,21 @@ def test_bundled_client_ok_macos(tmp_path: Path):
     (tmp_path / "Flet.app").mkdir()
     empty = tmp_path / "empty"
     empty.mkdir()
+    tar_only = tmp_path / "tar-only"
+    tar_only.mkdir()
+    (tar_only / "flet-macos.tar.gz").write_bytes(b"x")
     assert bundled_flet_client_ok(tmp_path, "Darwin")
     assert not bundled_flet_client_ok(empty, "Darwin")
+    assert not bundled_flet_client_ok(tar_only, "Darwin")
+
+
+def test_report_launch_error_when_stdout_is_none(monkeypatch):
+    monkeypatch.setattr("flet_ui.desktop_boot.sys.stdout", None)
+    monkeypatch.setattr("flet_ui.desktop_boot.sys.stderr", None)
+    monkeypatch.setattr("flet_ui.desktop_boot.sys.platform", "linux")
+    report_launch_error(
+        RuntimeError("<urlopen error [Errno 8] nodename nor servname provided, or not known>")
+    )
 
 
 def test_bundled_client_ok_windows(tmp_path: Path):

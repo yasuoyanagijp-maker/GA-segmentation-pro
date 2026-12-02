@@ -69,7 +69,7 @@ def stage_macos_flet_view(work: Path) -> Path:
 
 def bundled_flet_client_ok(root: Path, system: str) -> bool:
     if system == "Darwin":
-        return bool(list(root.rglob("Flet.app")) or list(root.rglob("flet-macos.tar.gz")))
+        return any(path.is_dir() and path.name.endswith(".app") for path in root.rglob("*.app"))
     if system == "Windows":
         return bool(list(root.rglob("flet.exe")))
     return False
