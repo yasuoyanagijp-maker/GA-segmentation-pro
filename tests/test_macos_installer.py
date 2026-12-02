@@ -92,6 +92,8 @@ def _run_installer(
     logs.mkdir()
     bin_dir.mkdir()
     _fake_app(work, stem)
+    flet_view = work / "flet-view" / "Flet.app"
+    flet_view.mkdir(parents=True)
     codesign_log = tmp / "codesign.log"
     _mock_codesign(bin_dir, codesign_log)
     if with_osacompile:
@@ -148,6 +150,8 @@ def test_installer_creates_local_launcher_not_finder_copy(tmp_path: Path):
     assert fallback.is_file()
     assert "kill -0" in run_sh.read_text()
     assert "すぐ終了" in run_sh.read_text()
+    assert (tmp_path / "Support" / "flet-view" / "Flet.app").is_dir()
+    assert "FLET_VIEW_PATH" in run_sh.read_text()
 
 
 def test_installer_falls_back_to_local_command_without_osacompile(tmp_path: Path):

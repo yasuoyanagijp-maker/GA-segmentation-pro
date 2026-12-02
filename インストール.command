@@ -75,6 +75,7 @@ write_run_script() {
     local exe="$2"
     local log_file="$3"
     local title="$4"
+    local flet_view="${5:-}"
     cat > "$run_sh" <<EOF
 #!/bin/bash
 # このファイルはこの Mac のインストーラーが作ります（隔離属性なし）。
@@ -82,7 +83,11 @@ set -euo pipefail
 EXE=$(printf '%q' "$exe")
 LOG=$(printf '%q' "$log_file")
 TITLE=$(printf '%q' "$title")
+FLET_VIEW=$(printf '%q' "$flet_view")
 WAIT="\${GA_LAUNCH_WAIT_SECS:-2}"
+if [[ -d "\$FLET_VIEW" ]]; then
+    export FLET_VIEW_PATH="\$FLET_VIEW"
+fi
 if [[ ! -e "\$EXE" ]]; then
     osascript -e "display dialog \"\$TITLE の本体が見つかりません。インストール.command を再実行してください。\" buttons {\"OK\"} default button 1 with icon stop" >/dev/null 2>&1 || true
     exit 1
@@ -204,6 +209,18 @@ for APP_SRC in "${apps[@]}"; do
         rm -rf "$STAGE_APP"
         fail "コピーに失敗しました。今入っているアプリはそのままです。"
     fi
+    FLET_SRC="$(cd "$(dirname "$APP_SRC")" && pwd)/flet-view"
+    FLET_DEST="${SUPPORT_ROOT}/flet-view"
+    if [[ -d "$FLET_SRC" ]]; then
+        rm -rf "${FLET_DEST}.installing"
+        if ! copy_tree "$FLET_SRC" "${FLET_DEST}.installing"; then
+            rm -rf "${FLET_DEST}.installing"
+            fail "画面部品（flet-view）のコピーに失敗しました。"
+        fi
+        xattr -cr "${FLET_DEST}.installing" 2>/dev/null || true
+        rm -rf "$FLET_DEST"
+        mv "${FLET_DEST}.installing" "$FLET_DEST"
+    fi
 
     echo -e "${GREEN}[3/5]${NC} このMac向けに再署名中（公証なし）..."
     xattr -cr "$STAGE_APP" 2>/dev/null || true
@@ -241,7 +258,7 @@ for APP_SRC in "${apps[@]}"; do
     rm -rf "$BACKUP_APP"
     EXE="$(inner_exe "$PAYLOAD" "$STEM")"
 
-    write_run_script "$RUN_SH" "$EXE" "$LOG_FILE" "$STEM"
+    write_run_script "$RUN_SH" "$EXE" "$LOG_FILE" "$STEM" "$FLET_DEST"
 
     echo -e "${GREEN}[4/5]${NC} ダブルクリック用の起動アプリを作成中..."
     # 以前の配布では PyInstaller の .app 自体を Applications に置いていた。

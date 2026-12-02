@@ -15,6 +15,11 @@ def frozen_roots() -> list[Path]:
     exe = Path(sys.executable).resolve()
     roots.append(exe.parent)
     roots.append(exe.parent.parent / "Resources")
+    # App.app/Contents/MacOS/exe → 隣の flet-view（PyInstaller には入れない）
+    if exe.parent.name == "MacOS":
+        app_bundle = exe.parent.parent.parent
+        roots.append(app_bundle.parent)
+        roots.append(app_bundle / "Contents" / "Resources")
     return roots
 
 

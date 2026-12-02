@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import platform
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -80,6 +81,15 @@ def windows_onefile_built(dist: Path, name: str) -> bool:
     return (dist / f"{name}.exe").is_file()
 
 
+def copy_flet_view_beside_app(bundle: Path, view: Path) -> Path:
+    """展開済み Flet.app を .app の隣へ置く。PyInstaller に渡すと codesign が落ちる。"""
+    dest = bundle.parent / "flet-view"
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(view, dest)
+    return dest
+
+
 def pyinstaller_cmd(
     app: dict,
     *,
@@ -145,13 +155,13 @@ def main() -> None:
             sys.exit("macOS 版は Apple Silicon (arm64) でビルドしてください。")
         data_sep = ":"
         arch = ["--target-architecture", "arm64"]
-        extra_data = [
-            (str(stage_macos_flet_view(ROOT / "dist" / "flet-view-src")), "flet-view")
-        ]
+        extra_data = None
+        flet_view_src = stage_macos_flet_view(ROOT / "dist" / "flet-view-src")
     elif system == "Windows":
         data_sep = ";"
         arch = ["--target-architecture", "x86_64"]
         extra_data = None
+        flet_view_src = None
         if not bundled_flet_client_ok(flet_desktop_app_dir(), system):
             sys.exit("flet.exe が flet-desktop にありません。\npip install flet-desktop")
     else:
@@ -168,8 +178,11 @@ def main() -> None:
         subprocess.check_call(cmd, cwd=ROOT)
         if system == "Darwin":
             bundle = ROOT / app["dist"] / f"{app['name']}.app"
-            if not bundled_flet_client_ok(bundle, system):
-                sys.exit(f"Flet クライアントが {bundle} に入っていません。")
+            if flet_view_src is None:
+                sys.exit("flet-view の展開に失敗しました。")
+            view_dest = copy_flet_view_beside_app(bundle, flet_view_src)
+            if not bundled_flet_client_ok(view_dest, system):
+                sys.exit(f"Flet クライアントが {view_dest} に入っていません。")
             strip = ROOT / "scripts" / "strip_mac_codesign_poison.sh"
             subprocess.check_call(["bash", str(strip), str(bundle)])
             subprocess.check_call(["xattr", "-cr", str(bundle)])

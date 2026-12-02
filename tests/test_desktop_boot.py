@@ -7,7 +7,20 @@ from flet_ui.desktop_boot import (
     prepare_frozen_flet_view,
     report_launch_error,
 )
-from scripts.build_desktop import bundled_flet_client_ok, pyinstaller_cmd, windows_onefile_built
+from scripts.build_desktop import (
+    bundled_flet_client_ok,
+    copy_flet_view_beside_app,
+    pyinstaller_cmd,
+    windows_onefile_built,
+)
+
+
+def test_finds_flet_view_beside_app_bundle(tmp_path: Path):
+    app = tmp_path / "GA Segmentation Optos.app" / "Contents" / "MacOS"
+    app.mkdir(parents=True)
+    view = tmp_path / "flet-view"
+    (view / "Flet.app").mkdir(parents=True)
+    assert find_bundled_flet_view([tmp_path]) == view
 
 
 def test_finds_extracted_flet_app(tmp_path: Path):
@@ -84,13 +97,23 @@ def test_pyinstaller_collects_flet_desktop():
         system="Darwin",
         data_sep=":",
         arch=["--target-architecture", "arm64"],
-        extra_data=[("/tmp/flet-view", "flet-view")],
+        extra_data=None,
     )
     joined = " ".join(cmd)
     assert "--collect-all" in cmd
     assert "flet_desktop" in cmd
-    assert "flet-view" in joined
+    assert "flet-view" not in joined
     assert "--copy-metadata" in cmd
+
+
+def test_copy_flet_view_beside_app(tmp_path: Path):
+    bundle = tmp_path / "GA Segmentation Optos.app"
+    bundle.mkdir()
+    src = tmp_path / "src-view"
+    (src / "Flet.app").mkdir(parents=True)
+    dest = copy_flet_view_beside_app(bundle, src)
+    assert dest == tmp_path / "flet-view"
+    assert (dest / "Flet.app").is_dir()
 
 
 def test_bundled_client_ok_macos(tmp_path: Path):

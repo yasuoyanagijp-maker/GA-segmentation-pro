@@ -57,6 +57,12 @@ bundle_one() {
   fi
   mkdir -p "$folder"
   ditto --noqtn --norsrc "$app" "${folder}/${name}.app"
+  local flet_view="${ROOT}/dist/${slug}/flet-view"
+  if [[ ! -d "$flet_view" ]]; then
+    echo "missing ${flet_view}" >&2
+    exit 1
+  fi
+  ditto --noqtn --norsrc "$flet_view" "${folder}/flet-view"
   cp "${ROOT}/インストール.command" "${ROOT}/Macインストール手順.txt" "$folder/"
   chmod +x "${folder}/インストール.command"
   xattr -cr "$folder"
