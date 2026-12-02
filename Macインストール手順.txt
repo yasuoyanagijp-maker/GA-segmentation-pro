@@ -42,16 +42,19 @@ Optos の例（3行とも実行）:
   取ろうとして失敗しています。凍結したアプリの証明書では失敗しやすいので、
   次で部品を先に置いてから起動します（新しい ZIP では不要です）。
 
+    rm -rf "$HOME/.flet/bin/flet-0.28.3"
     mkdir -p "$HOME/.flet/bin/flet-0.28.3"
     cd "$HOME/.flet/bin/flet-0.28.3"
-    curl -L --fail -o flet-macos.tar.gz \
-      "https://github.com/flet-dev/flet/releases/download/v0.28.3/flet-macos.tar.gz"
-    tar -xzf flet-macos.tar.gz
+    curl -L --fail -o flet_desktop.whl \
+      "https://files.pythonhosted.org/packages/34/e0/7a1486d8f71bca34ae928f5f8833d19ec0bda5ad5975e8db9e0543ae577b/flet_desktop-0.28.3-py3-none-macosx_12_0_arm64.whl"
+    mkdir -p _whl
+    unzip -o flet_desktop.whl -d _whl
+    tar -xzf _whl/flet_desktop/app/flet-macos.tar.gz
     xattr -cr "$HOME/.flet/bin/flet-0.28.3"
     "/Applications/GA Segmentation Optos.app/Contents/MacOS/GA Segmentation Optos"
 
-  curl も失敗するときは、GitHub に届いていません。家の Wi-Fi で curl だけ
-  成功させれば、その後は大学ネットでも起動できます。
+  GitHub は大学ネットで 404 になることがあります。上は PyPI から取ります。
+  curl も失敗するときは家の Wi-Fi で同じコマンドを試してください。
 • 赤い英語のエラーが出たら、その画面を送ってください。
 • 初回はウィンドウまで 1 分ほどかかることがあります。すぐ閉じないでください。
 
